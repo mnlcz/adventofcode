@@ -14,6 +14,7 @@
 
 (define* (is-invalid? n
                       #:optional (log #f))
+  "Checks if N is made only of some sequence of digits repeated twice."
   (if (or (< n 10)
           (odd? (string-length (number->string n)))) #f
 
@@ -29,17 +30,22 @@
                    (list-head num-lst chunk-size)
                    (list-tail num-lst chunk-size))))))
 
-(define (invalid-ids start finish)
+(define* (is-invalid-extented? n
+                               #:optional (log #f))
+  "Checks if N is made only of some sequence of digits repeated *at least* twice."
+  #f)
+
+(define (invalid-ids start finish invalidator)
   (let loop
     ((ns start)
      (invalids '()))
     (if (> ns finish) invalids
-        (if (is-invalid? ns)
+        (if (invalidator ns)
             (loop (+ 1 ns)
                   (cons ns invalids))
             (loop (+ 1 ns) invalids)))))
 
-(define (main-logic in proc-invalidator)
+(define (main-logic in invalidator)
   (let loop
     ((rs (ranges in))
      (invalids '()))
@@ -50,7 +56,7 @@
                (start (string->number (car curr)))
                (finish (string->number (cadr curr))))
           (loop (cdr rs)
-                (cons (proc-invalidator start finish) invalids))))))
+                (cons (invalid-ids start finish invalidator) invalids))))))
 
 (define (part1 in)
-  (main-logic in invalid-ids))
+  (main-logic in is-invalid?))
