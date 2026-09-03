@@ -15,8 +15,7 @@
 (define* (is-invalid? n
                       #:optional (log #f))
   "Checks if N is made only of some sequence of digits repeated twice."
-  (if (or (< n 10)
-          (odd? (string-length (number->string n)))) #f
+  (if (odd? (string-length (number->string n))) #f
 
       (let* ((num-lst (string->list (number->string n)))
              (chunk-size (quotient (length num-lst) 2)))
