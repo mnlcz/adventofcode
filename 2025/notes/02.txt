@@ -1,0 +1,41 @@
+Cases:
+a. 1111111   => All equal
+b. 12341234  => Simple case (part 1)
+c. 123123123 => Regular case
+d. 1698522   => Not invalid, ignore
+
+Regular case ('c'):
+Sample: 123123123
+Analyze sample length. 9
+i. Even? sequence needs to be even. Starts at LEN=2
+ii. Odd? sequence needs to be odd. Starts at LEN=3
+Depending on '1.' iterate the sample accordingly.
+i. Get seq. E.g. seq='123'
+ii. Check if seq_length is valid.
+-> Even: seq_length <= (sample_length int/ 2) - 2
+-> Odd: seq_length <= (sample_length int/ 2) - 1
+=> Valid?: continue
+=> Invalid?: Early exit #f
+iii. Figure out repeating times required. rep = (samp_length / seq_length)
+-> rep=3
+-> Repeat seq rep times. '123' * 3 => '123' '123' '123' => '123123123'
+-> candidate='123123123'
+iv. Is candidate == to sample?
+-> Yes: Early exit #t.
+-> No: continue.
+v. Re-create seq, this time with next appropriate length.
+-> Even: seq_length + 2. E.g. seq1='123' seq2='12345'
+-> Odd: seq_length + 2. E.e. seq1='12' seq2='1234'
+Eg. Assuming sample '123451234512345'. seq1 is '123' (not), seq2 is seq1 ++ 2 next elems
+vi. Go to 'i.'.
+
+Strat:
+1. Try case 'a'. Early exit #t.
+2. Try case 'b' with `is-invalid?`. Early exit #t.
+3. Regular case ('c'), requires logic.
+4. Regular case failed ('d'), #f.
+
+Not working:
+565653-565659 now has one invalid ID, 565656.
+824824821-824824827 now has one invalid ID, 824824824.
+2121212118-2121212124 now has one invalid ID, 2121212121.
