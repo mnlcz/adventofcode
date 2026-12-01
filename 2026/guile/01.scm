@@ -38,13 +38,15 @@
 
 (define (get-occurrences in)
   "Build an alist containing IN's ``value . count''."
-  (let ((lines (string-split in #\newline)))
-    (fold (lambda (curr acc)
-            (let ((v (assoc-ref acc curr)))
-              (assoc-set! acc curr
-                          (if v
-                              (+ v 1) 1))))
-          '() lines)))
+  (let* ((lines (string-split in #\newline))
+         (alist (fold (lambda (curr acc)
+                        (let ((v (assoc-ref acc curr)))
+                          (assoc-set! acc curr
+                                      (if v
+                                          (+ v 1) 1))))
+                      '() lines)))
+    (filter (lambda (kv)
+              (not (string-null? (car kv)))) alist)))
 
 (define (sorted-occ input)
   "Sort INPUT alist by value, where greater go first."
@@ -54,6 +56,7 @@
                   (cdr b)))))
 
 (define (part1 input)
+  "Multiply the first 3 keys of the ``value . count'' (sorted by count) alist."
   (let loop
     ((n 0)
      (occs (sorted-occ input))
@@ -65,4 +68,20 @@
                 (cdr occs)
                 (* result curr-k))))))
 
-(format #t "Part 1: ~a~%" (part1 real-input))
+(define (part2 input)
+  "Same as part 1 but with reversed sorted alist (least frequents first)."
+  (let loop
+    ((n 0)
+     (occs (reverse (sorted-occ input)))
+     (result 1))
+    (if (> n 2) result
+        (let* ((curr (car occs))
+               (curr-k (string->number (car curr))))
+          (loop (+ n 1)
+                (cdr occs)
+                (* result curr-k))))))
+
+(format #t "Part 1: ~a~%"
+        (part1 real-input))
+(format #t "Part 2: ~a~%"
+        (part2 real-input))
