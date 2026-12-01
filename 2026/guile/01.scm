@@ -1,0 +1,68 @@
+(use-modules (ice-9 format)
+             (ice-9 textual-ports)
+             (srfi srfi-1))
+
+(define sample
+  "57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76")
+
+(define real-input
+  (let ((cwd (basename (getcwd))))
+    (cond
+      ((string=? cwd "adventofcode")
+       (call-with-input-file (string-append (getcwd) "/2026/inputs/1.txt")
+         get-string-all))
+      ((string=? cwd "guile")
+       (call-with-input-file (string-append (getcwd) "/../inputs/1.txt")
+         get-string-all))
+      (else (exit 1)))))
+
+(define (get-occurrences in)
+  "Build an alist containing IN's ``value . count''."
+  (let ((lines (string-split in #\newline)))
+    (fold (lambda (curr acc)
+            (let ((v (assoc-ref acc curr)))
+              (assoc-set! acc curr
+                          (if v
+                              (+ v 1) 1))))
+          '() lines)))
+
+(define (sorted-occ input)
+  "Sort INPUT alist by value, where greater go first."
+  (sort-list (get-occurrences input)
+             (lambda (a b)
+               (> (cdr a)
+                  (cdr b)))))
+
+(define (part1 input)
+  (let loop
+    ((n 0)
+     (occs (sorted-occ input))
+     (result 1))
+    (if (> n 2) result
+        (let* ((curr (car occs))
+               (curr-k (string->number (car curr))))
+          (loop (+ n 1)
+                (cdr occs)
+                (* result curr-k))))))
+
+(format #t "Part 1: ~a~%" (part1 real-input))
