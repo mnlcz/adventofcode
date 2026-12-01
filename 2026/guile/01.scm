@@ -1,5 +1,13 @@
-(use-modules (ice-9 format)
-             (ice-9 textual-ports)
+(add-to-load-path (let ((cwd (basename (getcwd))))
+                    (cond
+                      ((string=? cwd "adventofcode")
+                       (string-append (getcwd) "/utils"))
+                      ((string=? cwd "guile")
+                       (string-append (getcwd) "/../../utils"))
+                      (else (exit 1)))))
+
+(use-modules (mnlcz aocutils)
+             (ice-9 format)
              (srfi srfi-1))
 
 (define sample
@@ -26,15 +34,7 @@
 76")
 
 (define real-input
-  (let ((cwd (basename (getcwd))))
-    (cond
-      ((string=? cwd "adventofcode")
-       (call-with-input-file (string-append (getcwd) "/2026/inputs/1.txt")
-         get-string-all))
-      ((string=? cwd "guile")
-       (call-with-input-file (string-append (getcwd) "/../inputs/1.txt")
-         get-string-all))
-      (else (exit 1)))))
+  (get-real-input "2026" "1"))
 
 (define (get-occurrences in)
   "Build an alist containing IN's ``value . count''."
