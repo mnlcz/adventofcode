@@ -1,0 +1,68 @@
+#!/usr/bin/env -S guile -e main -s
+!#
+
+(use-modules (ice-9 textual-ports)
+             (web client)
+             (web response))
+
+(define help-msg
+  "Usage: get-input DAY
+Fetches AOC input for DAY and the YEAR environment variable.
+Expects `session.txt' on the root of the project.
+")
+
+(define (url day)
+  (string-append "https://adventofcode.com/" year "/day/" day "/input"))
+
+(define (get-cookie)
+  (let* ((script-dir (dirname (car (program-arguments))))
+         (session-file (string-append script-dir "/../session.txt")))
+    (string-trim-both (call-with-input-file session-file
+                        get-string-all))))
+
+(define headers
+  `((Cookie unquote
+            (string-append "session="
+                           (get-cookie)))
+    (User-Agent . "Guile-HTTP-Client/1.0")))
+
+(define (show-help)
+  (display help-msg)
+  (exit 0))
+
+(define year
+  (getenv "YEAR"))
+
+(define (save-input body day)
+  (call-with-output-file (string-append day ".txt")
+    (lambda (port)
+      (put-string port body))))
+
+(define (fetch-input day)
+  (call-with-values (lambda ()
+                      (http-get (url day)
+                                #:headers headers))
+                    (lambda (response body)
+                      (let ((code (response-code response)))
+                        (format #t "HTTP status: ~a~%" code)
+                        (cond
+                          ((= code 200)
+                           (save-input body day))
+                          ((= code 401)
+                           (display "Unauthorized")
+                           (newline))
+                          (else (format #t "Unexpected response: ~a~%" body)))))))
+
+(define (main args)
+  (unless year
+    (display "Error: YEAR is not set."
+             (current-error-port))
+    (newline)
+    (exit 1))
+  (when (= (length args) 1)
+    (show-help))
+  (let ((arg (list-ref args 1)))
+    (when (or (string=? arg "-h")
+              (string=? arg "--help"))
+      (show-help))
+    (fetch-input arg)))
