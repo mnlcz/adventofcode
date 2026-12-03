@@ -18,7 +18,7 @@
                                             ".txt")
          get-string-all))
       ((string=? cwd "guile")
-       (call-with-input-file (string-append (getcwd) "/../inputs/1.txt")
+       (call-with-input-file (string-append (getcwd) "/../inputs/" day ".txt")
          get-string-all))
       (else (exit 1)))))
 
