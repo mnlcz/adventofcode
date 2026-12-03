@@ -59,8 +59,8 @@ required."
             (> (cdr kv) 0)) occs))
 
 (define (get-best-move start available-movs)
-  "Given a starting position (sym) and an alist of AVAILABLE-MOVS, returns an
-alist containing the best possible move and its distance from START."
+  "Given a START position (sym) and an alist of AVAILABLE-MOVS, returns the
+position that would be the furthest point from START."
   (let loop
     ((best -1)
      (best-dst -1)
