@@ -13,14 +13,6 @@
 (define real-input
   (string-trim-both (get-real-input "2026" "2")))
 
-(define pattern
-  (circular-list 'r
-                 'o
-                 'y
-                 'g
-                 'b
-                 'v))
-
 (define lookup
   (make-hash-table))
 (hashq-set! lookup
@@ -115,7 +107,7 @@ count reaches 0."
 (define (traverse movements)
   "Traverses the pattern using the MOVEMENTS rules, counts steps."
   (let loop
-    ((curr-pos (car pattern))
+    ((curr-pos 'r)
      (movs movements)
      (mov-count 0))
     (if (null-list? movs) mov-count
