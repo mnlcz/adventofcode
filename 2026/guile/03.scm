@@ -26,7 +26,54 @@
 (define sample9
   "#.#.#\n.....\n#.#.#\n.....\n#.#.#")
 (define sample10
-  "#####\n#####\n#####\n#####\n#####\n")
+  "#####\n#####\n#####\n#####\n#####")
+
+;; Part2
+;; Expected: 1
+(define sample12
+  ".#...\n....#\n.....\n#....\n...#.")
+;; Expected: 1
+(define sample13
+  "..#..\n.....\n#...#\n.....\n..#..")
+;; Expected: 1
+(define sample14
+  "....#..
+.......
+#......
+.......
+......#
+.......
+..#....")
+;; Expected: 6
+(define sample15
+  "#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#")
+;; Expected: 6
+(define sample16
+  "..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..")
+;; Expected: 5
+(define sample17
+  "#.###\n.##.#\n##.##\n.#.#.\n.##.#")
+;; Expected: 196
+(define sample18
+  "#######
+#######
+#######
+#######
+#######
+#######
+#######")
 
 (define (tree-idxs line)
   "Given a string LINE, return the indexes where the trees are."
@@ -110,8 +157,52 @@ lines that contain the vertex candidates, excluding the current LN."
     (and (member obj curr-line-trees)
          (member obj candidate-line-trees))))
 
+(define (build-tree-set input)
+  "Given INPUT, return a hash table mapping (ln . idx) -> #t for every tree."
+  (let ((ht (make-hash-table))
+        (lines (string-split input #\newline)))
+    (let row-loop
+      ((ls lines)
+       (ln 0))
+      (unless (null? ls)
+        (for-each (lambda (idx)
+                    (hash-set! ht
+                               (cons ln idx) #t))
+                  (tree-idxs (car ls)))
+        (row-loop (cdr ls)
+                  (+ ln 1)))) ht))
+
+(define (tree-at? tree-ht pt)
+  (hash-ref tree-ht pt #f))
+
+(define (all-tree-points input)
+  "Return list of all (ln . idx) tree coordinates."
+  (let ((lines (string-split input #\newline)))
+    (let row-loop
+      ((ls lines)
+       (ln 0)
+       (acc '()))
+      (if (null? ls)
+          (reverse acc)
+          (let ((new-pts (map (lambda (idx)
+                                (cons ln idx))
+                              (tree-idxs (car ls)))))
+            (row-loop (cdr ls)
+                      (+ ln 1)
+                      (append (reverse new-pts) acc)))))))
+
+(define (square-from-edge? tree-ht p1 p2 perp-dr perp-dc)
+  "Check if (p1 -> p2) with perpendicular step (perp-dr, perp-dc) forms a square."
+  (let ((p3 (cons (+ (car p1) perp-dr)
+                  (+ (cdr p1) perp-dc)))
+        (p4 (cons (+ (car p2) perp-dr)
+                  (+ (cdr p2) perp-dc))))
+    (and (tree-at? tree-ht p3)
+         (tree-at? tree-ht p4))))
+
 (define (part1 input)
-  "Build two hash tables, one containing [line number -> trees], the other
+  "Not the best solution, but I got the idea fairly quickly.
+Build two hash tables, one containing [line number -> trees], the other
 having [tree-idx -> lines where present].  Iterate over a list where each item
 is another list containing the idxs of the trees on that line.  On each of those
 items (tree-idx):
@@ -141,3 +232,45 @@ to form a square.
                                   (set! inn-counter
                                         (+ inn-counter 1)))) candidates)
                   (inner (cdr line) inn-counter))))))))
+
+(define (part2 input)
+  "I spent days on this stupid solution.
+Summary:
+  - Build a ht mapping each tree's position to #t, for O(1) lookup.
+  - Build a list of LN . IDX pairs for the trees.
+  - Iterate all potential P1 (initial point).
+  - Iterate again to pick P2 (second point, forming the first side P1-P2).
+  - With P1 and P2, calculate the displacement (r2-r1, c2-c1) vector.
+  - The perpendicular vector (-dc, dr) has the same length as the displacement
+vector.
+  - Pushing P1 and P2 along the perpendicular vector give the potential P3 and
+P4.
+  - If those P3 and P4 contain trees, a valid square is formed."
+  (let ((tree-ht (build-tree-set input))
+        (pts (all-tree-points input)))
+    (let ((total (let outer
+                   ((rest1 pts)
+                    (cnt 0))
+                   (if (null? rest1) cnt
+                       (let* ((p1 (car rest1))
+                              (r1 (car p1))
+                              (c1 (cdr p1))
+                              (sub-cnt (let inner
+                                         ((rest2 pts)
+                                          (in-cnt 0))
+                                         (if (null? rest2) in-cnt
+                                             (let ((p2 (car rest2)))
+                                               (if (equal? p1 p2)
+                                                   (inner (cdr rest2) in-cnt)
+                                                   (let* ((dr (- (car p2) r1))
+                                                          (dc (- (cdr p2) c1))
+                                                          (s1 (if (square-from-edge?
+                                                                   tree-ht p1
+                                                                   p2
+                                                                   (- dc) dr)
+                                                                  1 0)))
+                                                     (inner (cdr rest2)
+                                                            (+ in-cnt s1)))))))))
+                         (outer (cdr rest1)
+                                (+ cnt sub-cnt)))))))
+      (/ total 4))))
