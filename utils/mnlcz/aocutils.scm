@@ -1,6 +1,7 @@
 (define-module (mnlcz aocutils)
   #:use-module (ice-9 textual-ports)
-  #:export (char->sym get-real-input ht->alist ht->keys ht->values sym->char))
+  #:export (char->sym get-real-input ht->alist ht->keys ht->values sym->char)
+  #:export (define*-logged))
 
 (define (char->sym ch)
   "Makes a symbol out of CH."
@@ -41,3 +42,29 @@
 (define (sym->char sym)
   "Makes a character out of SYM."
   (string-ref (symbol->string sym) 0))
+
+;;; LOGGING
+(define-syntax define*-logged
+  (lambda (stx)
+    (syntax-case stx
+                 ()
+                 ;; Clause 1: With a docstring
+                 ((_ (name args ...) docstring body1 body ...)
+                  (with-syntax ((log-id (datum->syntax (syntax name)
+                                                       'log)))
+                               (syntax (define* (name args ...
+                                                      #:optional (log-id #f))
+                                         docstring
+                                         (when log-id
+                                           (format #t "[LOG] ~a~%"
+                                                   'name)) body1 body ...))))
+
+                 ;; Clause 2: Without a docstring
+                 ((_ (name args ...) body ...)
+                  (with-syntax ((log-id (datum->syntax (syntax name)
+                                                       'log)))
+                               (syntax (define* (name args ...
+                                                      #:optional (log-id #f))
+                                         (when log-id
+                                           (format #t "[LOG] ~a~%"
+                                                   'name)) body ...)))))))
