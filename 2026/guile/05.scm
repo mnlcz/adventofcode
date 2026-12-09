@@ -163,7 +163,39 @@ presses."
          (list (car p)
                (cdr p))) pairs))
 
+;;; P2
+(define (valid-state? val)
+  "Checks if VAL matches the digit constraint."
+  (<= (string-length val) 4))
+
+(define (collect-reachable buttons)
+  (let ((seen (make-hash-table)))
+    (hash-set! seen "0" #t)
+    (let dfs
+      ((frontier '("0")))
+      (if (null? frontier) seen
+          (let* ((curr (car frontier))
+                 (rest (cdr frontier))
+                 (next-states (let loop
+                                ((btns buttons)
+                                 (acc '()))
+                                (if (null? btns) acc
+                                    (let ((nxt (handle-btn-type (car btns)
+                                                                curr)))
+                                      (if (and (valid-state? nxt)
+                                               (not (hash-ref seen nxt)))
+                                          (begin
+                                            (hash-set! seen nxt #t)
+                                            (loop (cdr btns)
+                                                  (cons nxt acc)))
+                                          (loop (cdr btns) acc)))))))
+            (dfs (append next-states rest)))))))
+
 (define (part1 input)
+  "Summary:
+  - Build N-length sequences starting from 1 to 3.
+  - Mix all the sequences and get the results.
+  - Sum all the unique results of all sequences with <=3 length."
   (let* ((buttons (string-split input #\space))
          (firsts (btn-get-firsts buttons))
          (seconds (btn-get-seconds buttons firsts))
@@ -174,3 +206,21 @@ presses."
     (reduce + 0
             (map string->number
                  (delete-duplicates all-res)))))
+
+(define (part2 input)
+  "New implementation using graphs and DFS, it could work also for part 1.
+Summary:
+  - Define a hashtable that will contain the visited nodes (the values, in the
+context of the problem).
+  - Build a frontier list starting with the inital value 0, then filled with the
+neighbors from the next step.
+  - Traverse the nodes using the buttons, adding the newly discovered neighbors
+that fulfil the digit constraint to the hashtable.
+  - Keep traversing until there are no more nodes to visit.
+  - The hashtable now contains all the unique (valid) nodes (values) as keys.
+  - Sum all the keys to get the final result."
+  (let* ((buttons (string-split input #\space))
+         (reachable-ht (collect-reachable buttons))
+         (all-res (ht->keys reachable-ht)))
+    (reduce + 0
+            (map string->number all-res))))
