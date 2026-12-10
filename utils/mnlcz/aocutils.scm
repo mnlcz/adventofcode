@@ -1,6 +1,11 @@
 (define-module (mnlcz aocutils)
   #:use-module (ice-9 textual-ports)
-  #:export (char->sym get-real-input ht->alist ht->keys ht->values sym->char)
+  #:export (char->sym get-real-input
+                      ht->alist
+                      ht->keys
+                      ht->string
+                      ht->values
+                      sym->char)
   #:export (define*-logged))
 
 (define (char->sym ch)
@@ -33,6 +38,21 @@
   "Convert HT to a list of its keys."
   (hash-map->list (lambda (k v)
                     k) ht))
+
+(define* (ht->string ht
+                     #:optional (key-referencer hash-ref))
+  "Converts HT to a string for printing."
+  (let loop
+    ((ks (ht->keys ht))
+     (acc '()))
+    (if (null? ks)
+        (string-join acc "\n"
+                     'suffix)
+        (let* ((curr-k (car ks))
+               (curr-v (key-referencer ht curr-k))
+               (str (format #f "[~s]: ~s" curr-k curr-v)))
+          (loop (cdr ks)
+                (cons str acc))))))
 
 (define (ht->values ht)
   "Convert HT to a list of its values."
